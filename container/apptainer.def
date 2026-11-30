@@ -70,7 +70,10 @@ From: hub.opensciencegrid.org/htc/rocky:8
 
 %environment
     export MATLAB_RUNTIME=/opt/matlabruntime/current
-    export LD_LIBRARY_PATH=${MATLAB_RUNTIME}/runtime/glnxa64:${MATLAB_RUNTIME}/bin/glnxa64:${MATLAB_RUNTIME}/sys/os/glnxa64:${MATLAB_RUNTIME}/extern/bin/glnxa64:${LD_LIBRARY_PATH}
+    # Not on LD_LIBRARY_PATH here: the Runtime has its own libcurl, libssl, ...
+    # that break the system tools (curl: (48) An unknown option was passed in
+    # to libcurl), which PegasusLite uses. bin/ptycho_recon.py sets it for the
+    # app only.
     export LANG=en_US.UTF-8
     export PYTHONUNBUFFERED=1
 

@@ -97,7 +97,14 @@ def reconstruct(args, scan_name):
     if shutil.which("nvidia-smi"):
         subprocess.run(["nvidia-smi", "-L"])
 
-    # The container's %environment has put the MATLAB Runtime on LD_LIBRARY_PATH
+    # The MATLAB Runtime's libraries, for the app only: on LD_LIBRARY_PATH for
+    # the whole container they replace system ones and break tools like curl
+    runtime = env.get("MATLAB_RUNTIME", "/opt/matlabruntime/current")
+    runtime_libs = [os.path.join(runtime, d, "glnxa64")
+                    for d in ("runtime", "bin", "sys/os", "extern/bin")]
+    env["LD_LIBRARY_PATH"] = ":".join(
+        runtime_libs + ([env["LD_LIBRARY_PATH"]] if env.get("LD_LIBRARY_PATH") else []))
+
     cmd = [app, args.params]
 
     logger.info(f"Running: {' '.join(cmd)}")

@@ -186,9 +186,11 @@ path on the workers' shared filesystem:
 - **GPU.** Pegasus adds `--nv` to `apptainer exec` itself, as the job requests
   a GPU.
 - **No job environment script.** Nothing is loaded on the worker:
-  `job-env-setup.sh` is not used any more. The container's `%environment` puts
-  the MATLAB Runtime on `LD_LIBRARY_PATH`, and the wrapper sets
-  `MCR_CACHE_ROOT` to the job directory, where the Runtime unpacks the app.
+  `job-env-setup.sh` is not used any more. The wrapper puts the MATLAB
+  Runtime on `LD_LIBRARY_PATH` for the app only (container-wide, the
+  Runtime's own libcurl and libssl would break `curl`, which PegasusLite
+  uses), and sets `MCR_CACHE_ROOT` to the job directory, where the Runtime
+  unpacks the app.
 
 ## Execution site: hosted site catalogs
 
