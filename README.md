@@ -169,6 +169,7 @@ top of `workflow_generator.py`:
 | `APP` | `app/build/ptycho_recon_app` | Compiled app (default of `--app`) |
 | `RECON_RESOURCES` | 40 GB, 4 cores, 1 GPU, 14400 s | Per recon job, as in the old sbatch file |
 | `RECON_TAG` | `gpu` | Job tag that selects the hosted catalog's GPU profiles |
+| `CONTAINER_DISKSPACE` | `12 GB` | Disk (`diskspace`) requested by each job that runs in the container |
 | `MULTISLICE_DEFAULTS` | `0`, `0.1`, `13`, `2` | previous_object, regularization, thickness, Nlayers |
 
 The templates per `--mode`, and the template variables set per scan, are in
@@ -361,12 +362,14 @@ one with `--bg-file` or its scan 1302 is skipped. Its scan 0102 has no raw file.
 
 ## Resource Requirements
 
-| Step | Memory | Cores | GPUs | Runtime |
-|------|--------|-------|------|---------|
-| ptycho_recon | 40 GB | 4 | 1 | 4 h |
+| Step | Memory | Cores | GPUs | Disk | Runtime |
+|------|--------|-------|------|------|---------|
+| ptycho_recon | 40 GB | 4 | 1 | 12 GB | 4 h |
 
 Each recon job receives one raw file (about 1 GB for a 128×128 scan) and the
 compiled app. A 128×128 scan on the cluster peaked at about 13 GB of memory.
+The disk request is set on the `ptycho_recon` transformation, as the job runs
+in the container: Pegasus applies only `env` profiles set on a `Container`.
 
 ## Dependencies
 

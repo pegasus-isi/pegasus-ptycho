@@ -53,6 +53,10 @@ APP = "app/build/ptycho_recon_app"
 RECON_RESOURCES = {"memory": "40 GB", "cores": 4, "gpus": 1, "runtime": 14400}
 RECON_TAG = "gpu"
 
+# Disk each job that runs in the MATLAB Runtime container asks for
+# (pegasus diskspace, request_disk in HTCondor)
+CONTAINER_DISKSPACE = "12 GB"
+
 # Used in multislice mode when the sheet has no such columns
 MULTISLICE_DEFAULTS = {
     "previous_object": 0, "regularization": 0.1, "thickness": 13, "Nlayers": 2,
@@ -213,7 +217,7 @@ class PtychoWorkflow:
             image="file://" + self.args.container_image,
             image_site=exec_site_name,
             bypass_staging=True,
-        )
+        ).add_pegasus_profile(diskspace=CONTAINER_DISKSPACE)
         self.tc.add_containers(runtime)
 
         ptycho_recon = Transformation(
@@ -223,7 +227,6 @@ class PtychoWorkflow:
             is_stageable=True,
             container=runtime,
         ).add_pegasus_profile(**RECON_RESOURCES)
-
         self.tc.add_transformations(ptycho_recon)
 
     # ------------------------------------------------------------------
