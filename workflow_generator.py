@@ -50,7 +50,7 @@ APP = "app/build/ptycho_recon_app"
 # As the old sbatch file: --cpus-per-task=4 --gpus-per-task=1
 # --mem-per-gpu=40GB --time=4:00:00. The "gpu" tag picks the gpu x-tags
 # profiles (e.g. a GPU queue) from the hosted site catalog.
-RECON_RESOURCES = {"memory": "40 GB", "cores": 4, "gpus": 1, "runtime": 14400}
+RECON_RESOURCES = {"memory": "16 GB", "cores": 4, "gpus": 1, "runtime": 14400}
 RECON_TAG = "gpu"
 
 # The GPUs MATLAB R2025b supports natively (its CUDA 12.2): compute
