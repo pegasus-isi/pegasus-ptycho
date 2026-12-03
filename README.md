@@ -197,6 +197,7 @@ top of `workflow_generator.py`:
 | `APP` | `app/build/ptycho_recon_app` | Compiled app (default of `--app`) |
 | `RECON_RESOURCES` | 40 GB, 4 cores, 1 GPU, 14400 s | Per recon job, as in the old sbatch file |
 | `RECON_TAG` | `gpu` | Job tag that selects the hosted catalog's GPU profiles |
+| `GPU_CAPABILITY` | `5.0`, `9.0` | GPU compute capabilities HTCondor may match: those MATLAB R2025b supports natively |
 | `CONTAINER_DISKSPACE` | `12 GB` | Disk (`diskspace`) requested by each job that runs in the container |
 | `MULTISLICE_DEFAULTS` | `0`, `0.1`, `13`, `2` | previous_object, regularization, thickness, Nlayers |
 
@@ -400,6 +401,13 @@ one with `--bg-file` or its scan 1302 is skipped. Its scan 0102 has no raw file.
 
 Each recon job receives one raw file (about 1 GB for a 128×128 scan) and the
 compiled app. A 128×128 scan on the cluster peaked at about 13 GB of memory.
+
+The job only matches GPUs of compute capability 5.0 to 9.0
+(`gpus_minimum_capability` / `gpus_maximum_capability` in HTCondor), those
+MATLAB R2025b's CUDA 12.2 supports. On a newer GPU, such as a Blackwell (12.0)
+in the OSPool, `gpuDevice` fails with "GPU device is not supported because it
+has a higher compute capability". With another MATLAB release, change
+`GPU_CAPABILITY` to its range.
 The disk request is set on the `ptycho_recon` transformation, as the job runs
 in the container: Pegasus applies only `env` profiles set on a `Container`.
 

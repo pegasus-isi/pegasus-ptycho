@@ -53,6 +53,12 @@ APP = "app/build/ptycho_recon_app"
 RECON_RESOURCES = {"memory": "40 GB", "cores": 4, "gpus": 1, "runtime": 14400}
 RECON_TAG = "gpu"
 
+# The GPUs MATLAB R2025b supports natively (its CUDA 12.2): compute
+# capability 5.0 to 9.0. On a newer one, e.g. a Blackwell (12.0) in the OSPool,
+# gpuDevice fails ("higher compute capability ... than is natively supported")
+# HTCondor matches only GPUs in this range (gpus_minimum/maximum_capability).
+GPU_CAPABILITY = ("5.0", "9.0")
+
 # Disk each job that runs in the MATLAB Runtime container asks for
 # (pegasus diskspace, request_disk in HTCondor)
 CONTAINER_DISKSPACE = "12 GB"
@@ -227,6 +233,10 @@ class PtychoWorkflow:
             is_stageable=True,
             container=runtime,
         ).add_pegasus_profile(**RECON_RESOURCES)
+        ptycho_recon.add_profiles(Namespace.CONDOR, key="gpus_minimum_capability",
+                                  value=GPU_CAPABILITY[0])
+        ptycho_recon.add_profiles(Namespace.CONDOR, key="gpus_maximum_capability",
+                                  value=GPU_CAPABILITY[1])
         self.tc.add_transformations(ptycho_recon)
 
     # ------------------------------------------------------------------
