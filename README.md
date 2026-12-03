@@ -96,11 +96,39 @@ pegasus-ptycho/
 - A compute resource described by one of the hosted site catalogs (an HTCondor pool or a SLURM cluster), with GPUs. On the GPU workers:
   - Apptainer, and an NVIDIA driver for CUDA 12.2 (>= 525)
   - the MATLAB Runtime image on a filesystem they share (see below)
-- To build the app, once: MATLAB with the MATLAB Compiler and the Parallel
+- To build the app yourself, instead of using the prebuilt one (see "Build
+  the app and the image"): MATLAB with the MATLAB Compiler and the Parallel
   Computing Toolbox, of the release of the Runtime in the image (R2025b), and
   a fold_slice checkout whose GPU MEX files are built for that release
 
 ## Build the app and the image
+
+### Prebuilt
+
+A prebuilt image and app, both for MATLAB R2025b, are at
+<https://download.pegasus.isi.edu/containers/ptycho/>:
+
+| File | Size | What |
+|------|------|------|
+| `matlab-runtime-R2025b.sif` | 5.1 GB | The image, built from `container/apptainer.def` |
+| `ptycho_recon_app` | 233 MB | The app, built by `app/build_app.sh` from this repository's templates |
+
+Download both to a filesystem the GPU workers share, and pass them to the
+generator with `--container-image` and `--app`:
+
+```bash
+mkdir -p /project/<group>/ptycho && cd /project/<group>/ptycho
+wget https://download.pegasus.isi.edu/containers/ptycho/matlab-runtime-R2025b.sif
+wget https://download.pegasus.isi.edu/containers/ptycho/ptycho_recon_app
+chmod +x ptycho_recon_app
+```
+
+The parameters are read at run time, so the prebuilt app runs any scan in the
+sheets. Build your own app (below) when you change the templates or
+fold_slice, and your own image to change the MATLAB release: the app and the
+image must be of the same release.
+
+### Building your own
 
 Both are built once, and again only when the templates, fold_slice or the
 MATLAB release change. The app and the image must be of the same MATLAB
@@ -232,6 +260,10 @@ export RESOURCE_PROJECT=myalloc
     --container-image /project/<group>/matlab-runtime-R2025b.sif \
     --mode multislice
 ```
+
+With the prebuilt app, add `--app /project/<group>/ptycho/ptycho_recon_app`
+(and use `/project/<group>/ptycho/matlab-runtime-R2025b.sif` as the image);
+the default is the app you built, `app/build/ptycho_recon_app`.
 
 `RESOURCE_PROJECT` is read by several hosted catalogs when planning, e.g. the
 SLURM account on USC Discovery.
