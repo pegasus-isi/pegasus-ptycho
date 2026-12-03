@@ -228,7 +228,9 @@ The execution site is not described in this repository. Pegasus'
 [centrally hosted site catalogs](https://pegasus.isi.edu/docs/5.1.3/reference-guide/catalogs.html#centrally-hosted-site-catalogs)
 provide it:
 
-- `--site-catalog-file` sets `pegasus.catalog.site.repo.file`. At plan time,
+- `--site-catalog-file` sets `pegasus.catalog.site.repo.file`. Without it,
+  the generator uses the catalog already set by that property in
+  `~/.pegasusrc`, and fails if there is none. At plan time,
   the planner downloads that file from
   [pegasushub/pegasus-site-catalogs](https://github.com/pegasushub/pegasus-site-catalogs/tree/main/conf),
   from the branch matching its major.minor version (e.g. `6.0`).
@@ -278,7 +280,7 @@ planning, as you would the old `Scripts/` folder.
 | Option | Default | Description |
 |--------|---------|-------------|
 | `--data-dir` | (required) | Experiment folder |
-| `--site-catalog-file` | (required) | Hosted site catalog file name, e.g. `access-pegasus.yml` |
+| `--site-catalog-file` | from `~/.pegasusrc` | Hosted site catalog file name, e.g. `access-pegasus.yml`. Required unless `~/.pegasusrc` sets `pegasus.catalog.site.repo.file` |
 | `--container-image` | (required) | MATLAB Runtime image on the workers' shared filesystem (absolute path) |
 | `--app` | `app/build/ptycho_recon_app` | Compiled app, from `app/build_app.sh` |
 | `--bg-file` | `<data-dir>/Background subtraction.mat` | Background file for rows with background subtraction = 1 |

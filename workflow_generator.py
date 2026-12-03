@@ -15,6 +15,8 @@ and instead of an sbatch line per scan it adds a Pegasus job:
 The execution site comes from the centrally hosted Pegasus site catalogs
 (github.com/pegasushub/pegasus-site-catalogs, property
 pegasus.catalog.site.repo.file); jobs are planned for the site "compute".
+--site-catalog-file names the catalog; without it, the one set in
+~/.pegasusrc is used.
 
 Usage:
     ./workflow_generator.py --data-dir "/scratch/zhangych/Data/" \\
@@ -43,6 +45,10 @@ logger = logging.getLogger(__name__)
 # ----------------------------------------------------------------------
 # Settings (edit here, as code_dir / sbatch settings in the old scripts)
 # ----------------------------------------------------------------------
+# User properties, where a hosted site catalog may already be set
+PEGASUSRC = Path.home() / ".pegasusrc"
+SITE_CATALOG_PROPERTY = "pegasus.catalog.site.repo.file"
+
 RBF_XLSX = "config/rbf.xlsx"
 # The compiled reconstruction (app/build_app.sh), staged to each job
 APP = "app/build/ptycho_recon_app"
@@ -181,7 +187,7 @@ class PtychoWorkflow:
         self.props["pegasus.transfer.threads"] = "16"
         self.props["dagman.retry"] = "1"
         # Download the compute site from the hosted site catalogs
-        self.props["pegasus.catalog.site.repo.file"] = self.args.site_catalog_file
+        self.props[SITE_CATALOG_PROPERTY] = self.args.site_catalog_file
         # Symlink the container image into each job instead of copying it. Only
         # the image is linked: the job's input files are still copied, as the
         # container sees only the job directory.
@@ -393,6 +399,16 @@ class PtychoWorkflow:
 # ======================================================================
 # main() — CLI argument parsing
 # ======================================================================
+def user_site_catalog():
+    """The hosted site catalog set in ~/.pegasusrc, or None."""
+    if not PEGASUSRC.is_file():
+        return None
+    try:
+        return Properties.load(str(PEGASUSRC))[SITE_CATALOG_PROPERTY] or None
+    except KeyError:
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Generate a Pegasus workflow that reconstructs every scan "
@@ -423,9 +439,10 @@ Then: pegasus-plan --submit --sites compute --output-sites local workflow.yml
     parser.add_argument("--data-dir", required=True,
                         help='Experiment folder: scan folders, "Ptycho parameters.xlsx", '
                              '"Background subtraction.mat"')
-    parser.add_argument("--site-catalog-file", required=True,
+    parser.add_argument("--site-catalog-file", default=None,
                         help="Hosted site catalog (pegasushub/pegasus-site-catalogs conf/), "
-                             "e.g. access-pegasus.yml, usc-discovery.yml")
+                             "e.g. access-pegasus.yml, usc-discovery.yml. Required "
+                             f"unless {SITE_CATALOG_PROPERTY} is set in {PEGASUSRC}")
     parser.add_argument("--container-image", required=True,
                         help="MATLAB Runtime image (container/apptainer.def) on the "
                              "workers' shared filesystem, of the release the app was "
@@ -440,6 +457,12 @@ Then: pegasus-plan --submit --sites compute --output-sites local workflow.yml
     args = parser.parse_args()
 
     # --- Input validation ---
+    if not args.site_catalog_file:
+        args.site_catalog_file = user_site_catalog()
+        if not args.site_catalog_file:
+            parser.error(f"--site-catalog-file is required: no {SITE_CATALOG_PROPERTY} "
+                         f"in {PEGASUSRC}")
+        logger.info(f"Hosted site catalog from {PEGASUSRC}: {args.site_catalog_file}")
     args.data_dir = os.path.abspath(args.data_dir)
     args.params_xlsx = os.path.join(args.data_dir, "Ptycho parameters.xlsx")
     args.bg_file = os.path.abspath(
