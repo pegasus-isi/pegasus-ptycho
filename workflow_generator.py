@@ -179,6 +179,18 @@ class PtychoWorkflow:
         self.tc.write()
         self.wf.write(file=self.dagfile)
 
+    def plan_and_submit(self, submit_dir="submit"):
+        """pegasus-plan --submit the written workflow, with the catalogs and
+        properties written next to it in the current directory."""
+        self.wf.plan(
+            dir=submit_dir,
+            sites=[self.args.execution_site_name],
+            output_sites=["local"],
+            submit=True,
+            verbose=1,
+        )
+        return self.wf.braindump.submit_dir
+
     # ------------------------------------------------------------------
     # Properties
     # ------------------------------------------------------------------
@@ -421,7 +433,8 @@ Examples:
   %(prog)s --data-dir /scratch/zhangych/Data/ --site-catalog-file usc-discovery.yml \\
       --container-image /project/<group>/matlab-runtime-R2025b.sif --mode singleslice
 
-Then: pegasus-plan --submit --sites compute --output-sites local workflow.yml
+The workflow is planned and submitted (pegasus-plan --submit) once written;
+--no-submit only writes it.
 """,
     )
 
@@ -434,6 +447,12 @@ Then: pegasus-plan --submit --sites compute --output-sites local workflow.yml
     parser.add_argument("-o", "--output", metavar="STR", type=str,
                         default="workflow.yml",
                         help="Output file (default: workflow.yml)")
+    parser.add_argument("--submit-dir", metavar="DIR", default="submit",
+                        help="pegasus-plan --dir: where the planned workflow goes "
+                             "(default: submit)")
+    parser.add_argument("--no-submit", action="store_true",
+                        help="Only write the workflow and catalogs, without planning "
+                             "and submitting it (e.g. for run_manual.sh)")
 
     # --- Workflow-specific arguments ---
     parser.add_argument("--data-dir", required=True,
@@ -505,13 +524,23 @@ Then: pegasus-plan --submit --sites compute --output-sites local workflow.yml
         workflow.write()
 
         logger.info(f"Workflow written to {args.output}")
-        logger.info(
-            f"Submit: pegasus-plan --submit "
-            f"--sites {args.execution_site_name} --output-sites local {args.output}"
-        )
+        if args.no_submit:
+            logger.info(
+                f"Not submitted (--no-submit). To submit: pegasus-plan --submit "
+                f"--dir {args.submit_dir} --sites {args.execution_site_name} "
+                f"--output-sites local {args.output}"
+            )
+            return
+
+        submit_dir = workflow.plan_and_submit(args.submit_dir)
+        logger.info(f"Workflow submitted: {submit_dir}")
+        logger.info(f"Monitor: pegasus-status -l {submit_dir}")
 
     except Exception as e:
-        logger.error(f"Failed to generate workflow: {e}")
+        logger.error(f"Failed to generate or submit the workflow: {e}")
+        # pegasus-plan's own output (PegasusClientError)
+        if getattr(e, "output", None):
+            logger.error(e.output)
         import traceback
 
         traceback.print_exc()

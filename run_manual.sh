@@ -109,7 +109,7 @@ GEN_IMAGE="$(cd "$(dirname "${IMAGE:-/}")" && pwd)/$(basename "${IMAGE:-matlab-r
 ( cd "${OUTPUT_DIR}" && python3 "${SCRIPT_DIR}/workflow_generator.py" \
     --data-dir "${DATA_DIR}" --mode "${MODE}" \
     --site-catalog-file usc-discovery.yml --bg-file "${BG_FILE}" \
-    --app "${GEN_APP}" --container-image "${GEN_IMAGE}" )
+    --app "${GEN_APP}" --container-image "${GEN_IMAGE}" --no-submit )
 
 check_file "${OUTPUT_DIR}/workflow.yml" "Workflow generated"
 

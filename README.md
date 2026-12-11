@@ -271,9 +271,12 @@ the default is the app you built, `app/build/ptycho_recon_app`.
 `RESOURCE_PROJECT` is read by several hosted catalogs when planning, e.g. the
 SLURM account on USC Discovery.
 
-This writes `workflow.yml` and the catalogs to the current directory, and the
-parameter files to `Params/` next to the generator. Check them before
-planning, as you would the old `Scripts/` folder.
+This writes `workflow.yml` and the catalogs to the current directory and the
+parameter files to `Params/` next to the generator, then plans and submits
+the workflow (`pegasus-plan --submit`) into `submit/`. It logs the run
+directory to pass to `pegasus-status`. To check the parameter files first, as
+you would the old `Scripts/` folder, add `--no-submit` and submit yourself
+(below).
 
 ### CLI options
 
@@ -288,8 +291,12 @@ planning, as you would the old `Scripts/` folder.
 | `-e`, `--execution-site-name` | `compute` | Execution site name |
 | `-s`, `--skip-sites-catalog` | off | Don't write the local `sites.yml` |
 | `-o`, `--output` | `workflow.yml` | Output workflow file |
+| `--submit-dir` | `submit` | `pegasus-plan --dir` for the planned workflow |
+| `--no-submit` | off | Only write the workflow and catalogs; don't plan and submit |
 
 ### Plan and submit
+
+The generator does this itself. After `--no-submit`, from the same directory:
 
 ```bash
 pegasus-plan --submit --dir submit --sites compute --output-sites local workflow.yml
